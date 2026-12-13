@@ -1,0 +1,41 @@
+import pandas as pd
+from sklearn.naive_bayes import GaussianNB
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import accuracy_score
+
+data = {
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast',
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'],
+    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool',
+                    'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'],
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal',
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'],
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong',
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'],
+    'Play': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes',
+             'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No']
+}
+df = pd.DataFrame(data)
+
+encoders = {}
+for column in df.columns:
+    encoder = LabelEncoder()
+    df[column] = encoder.fit_transform(df[column])
+    encoders[column] = encoder
+
+X = df.drop('Play', axis=1)
+y = df['Play']
+
+model = GaussianNB()
+model.fit(X, y)
+
+print("Training accuracy:", accuracy_score(y, model.predict(X)))
+
+# Sunny, Hot, High, Strong encoded using the same encoders
+new_day = pd.DataFrame([[encoders['Outlook'].transform(['Sunny'])[0],
+                         encoders['Temperature'].transform(['Hot'])[0],
+                         encoders['Humidity'].transform(['High'])[0],
+                         encoders['Wind'].transform(['Strong'])[0]]], columns=X.columns)
+
+result = model.predict(new_day)
+print("Will they play tennis?", encoders['Play'].inverse_transform(result)[0])

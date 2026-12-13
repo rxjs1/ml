@@ -1,0 +1,32 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score
+
+df = pd.DataFrame({
+    'area': [1000, 1200, 1500, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 4000],
+    'bedrooms': [2, 2, 3, 3, 4, 3, 4, 4, 5, 5, 5, 5],
+    'stories': [20, 18, 15, 10, 8, 12, 5, 6, 4, 3, 2, 1],
+    'price': [200000, 230000, 300000, 340000, 380000, 400000,
+              480000, 510000, 550000, 590000, 620000, 700000]
+})
+
+feature_cols = ['area', 'bedrooms', 'stories']
+X = df[feature_cols]
+y = df['price']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=11)
+
+model = LinearRegression().fit(X_train, y_train)
+
+print("Intercept:", model.intercept_)
+print("Coefficients:", model.coef_)
+
+predicted = model.predict(X_test)
+print("\nPredictions on test data:")
+for row, actual, pred in zip(X_test.values, y_test.values, predicted):
+    print(row, "actual:", actual, "predicted:", round(pred, 2))
+
+print("\nR2 score:", r2_score(y_test, predicted))
+print("\nPredict price for 2400 sqft, 4 bed, 6 stories:",
+      model.predict([[2400, 4, 6]])[0])

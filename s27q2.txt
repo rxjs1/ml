@@ -1,0 +1,33 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import r2_score
+
+data = {
+    'Level': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    'Salary': [45000, 50000, 60000, 80000, 110000, 150000, 200000, 300000, 500000, 1000000]
+}
+df = pd.DataFrame(data)
+
+X = df[['Level']]
+y = df['Salary']
+
+linear = LinearRegression()
+linear.fit(X, y)
+
+poly_model = make_pipeline(PolynomialFeatures(degree=4), LinearRegression())
+poly_model.fit(X, y)
+
+linear_score = r2_score(y, linear.predict(X))
+poly_score = r2_score(y, poly_model.predict(X))
+
+print("Simple Linear Regression R2:", linear_score)
+print("Polynomial Regression R2:", poly_score)
+
+print("\nSimple LR -> Level 11:", linear.predict([[11]])[0],
+      "Level 12:", linear.predict([[12]])[0])
+print("Polynomial -> Level 11:", poly_model.predict([[11]])[0],
+      "Level 12:", poly_model.predict([[12]])[0])
+
+print("\nBetter model:", "Polynomial" if poly_score > linear_score else "Simple Linear")

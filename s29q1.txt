@@ -1,0 +1,37 @@
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+X = iris.data
+y = iris.target
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_scaled)
+
+print("Original shape:", X.shape)
+print("Reduced shape:", X_pca.shape)
+print("Explained variance:", pca.explained_variance_ratio_)
+
+X_train, X_test, y_train, y_test = train_test_split(X_pca, y, test_size=0.25, random_state=0)
+
+model = KNeighborsClassifier(n_neighbors=3)
+model.fit(X_train, y_train)
+
+print("Accuracy on 2D data:", accuracy_score(y_test, model.predict(X_test)))
+
+new_flower = [[5.9, 3.0, 5.1, 1.8]]
+new_scaled = scaler.transform(new_flower)
+new_2d = pca.transform(new_scaled)
+prediction = model.predict(new_2d)[0]
+
+print("\nNew flower measurements:", new_flower[0])
+print("After PCA (2D):", new_2d[0])
+print("Predicted species:", iris.target_names[prediction])

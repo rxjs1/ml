@@ -1,0 +1,20 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+data = {
+    'area': [1000, 1200, 1500, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 4000],
+    'price': [200000, 230000, 300000, 340000, 380000, 400000, 480000, 510000, 550000, 590000, 620000, 700000]
+}
+df = pd.DataFrame(data)
+
+model = LinearRegression()
+model.fit(df[['area']], df['price'])
+
+print("Intercept:", model.intercept_)
+print("Slope:", model.coef_[0])
+
+for area in [1200, 2500, 3200, 3800]:
+    print("Area:", area, "-> Predicted price:", round(model.predict([[area]])[0], 2))
+
+print("\nPrediction for a 2-bedroom house of 3000 sq ft area:")
+print(model.predict([[3000]])[0])

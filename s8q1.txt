@@ -1,0 +1,32 @@
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+
+categories = ['alt.atheism', 'comp.graphics', 'comp.os.ms-windows.misc',
+              'comp.sys.ibm.pc.hardware', 'comp.sys.mac.hardware', 'comp.windows.x',
+              'misc.forsale', 'rec.autos', 'rec.motorcycles', 'rec.sport.baseball',
+              'rec.sport.hockey', 'sci.crypt', 'sci.electronics', 'sci.med',
+              'sci.space', 'soc.religion.christian', 'talk.politics.guns',
+              'talk.politics.mideast', 'talk.politics.misc', 'talk.religion.misc']
+
+news = fetch_20newsgroups(subset='train', categories=categories,
+                          remove=('headers', 'footers', 'quotes'))
+
+X_train, X_test, y_train, y_test = train_test_split(
+    news.data, news.target, test_size=0.25, random_state=0)
+
+vectorizer = CountVectorizer()
+X_train_counts = vectorizer.fit_transform(X_train)
+X_test_counts = vectorizer.transform(X_test)
+
+model = MultinomialNB()
+model.fit(X_train_counts, y_train)
+
+predicted = model.predict(X_test_counts)
+print("Accuracy:", accuracy_score(y_test, predicted))
+
+sample = ["The new graphics card supports better rendering for games"]
+sample_counts = vectorizer.transform(sample)
+print("Predicted category:", news.target_names[model.predict(sample_counts)[0]])

@@ -1,0 +1,30 @@
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
+data = {
+    'age': [18, 25, 32, 45, 55, 23, 38, 60, 29, 41, 50, 35, 22, 48, 33, 27, 52, 44, 36, 30],
+    'speed': [60, 45, 70, 55, 40, 65, 50, 35, 75, 60, 45, 55, 80, 50, 65, 70, 40, 55, 60, 50],
+    'fate': [1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1]
+}
+df = pd.DataFrame(data)
+
+print("Null values:", df.isnull().sum().sum())
+
+X = df[['age', 'speed']]
+y = df['fate']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+predicted = model.predict(X_test)
+print("\nAccuracy:", accuracy_score(y_test, predicted))
+print("Confusion Matrix:\n", confusion_matrix(y_test, predicted))
+print("\nClassification Report:\n", classification_report(y_test, predicted))
+
+sample = [[28, 55]]
+print("Survival prediction for age 28, speed 55 mph:",
+      "Survived" if model.predict(sample)[0] == 1 else "Not survived")

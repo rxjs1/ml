@@ -1,0 +1,26 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=['sepal_length', 'sepal_width', 'petal_length', 'petal_width'])
+df['species'] = iris.target_names[iris.target]
+
+print("Before conversion:")
+print(df.head())
+print(df.dtypes)
+
+df['species'] = df['species'].astype('category').cat.codes
+
+print("\nAfter conversion:")
+print(df.head())
+
+plt.figure(figsize=(6, 4))
+for code, name in enumerate(iris.target_names):
+    part = df[df['species'] == code]
+    plt.scatter(part['sepal_length'], part['sepal_width'], label=name)
+plt.title('Iris Sepal Scatter Plot')
+plt.xlabel('Sepal Length')
+plt.ylabel('Sepal Width')
+plt.legend()
+plt.show()

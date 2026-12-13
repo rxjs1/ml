@@ -1,0 +1,39 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+
+df = pd.DataFrame({
+    'area': [1000, 1200, 1500, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 4000],
+    'bedrooms': [2, 2, 3, 3, 4, 3, 4, 4, 5, 5, 5, 5],
+    'stories': [20, 18, 15, 10, 8, 12, 5, 6, 4, 3, 2, 1],
+    'price': [200000, 230000, 300000, 340000, 380000, 400000,
+              480000, 510000, 550000, 590000, 620000, 700000]
+})
+
+avg_price = df['price'].mean()
+print("Average house price:", avg_price)
+
+X = df[['area', 'bedrooms', 'stories']]
+y = (df['price'] > avg_price).astype(int).values
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+X_train, X_test, y_train, y_test = train_test_split(X_scaled, y, test_size=0.25, random_state=0)
+
+model = Sequential([
+    Dense(16, activation='relu', input_shape=(3,)),
+    Dense(8, activation='relu'),
+    Dense(1, activation='sigmoid')
+])
+model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+model.fit(X_train, y_train, epochs=80, verbose=0)
+
+loss, acc = model.evaluate(X_test, y_test)
+print("Test accuracy:", acc)
+
+new_house = scaler.transform([[2800, 4, 5]])
+p = model.predict(new_house)[0][0]
+print("House (2800 sqft, 4 bed, 5 stories) is:",
+      "Above average" if p > 0.5 else "Below average")

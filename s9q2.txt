@@ -1,0 +1,29 @@
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+import pandas as pd
+from sklearn.svm import SVC
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, classification_report
+
+df = pd.read_csv("dataset/universalbank.csv")
+
+X = df[['Age', 'Experience', 'Income', 'Family', 'CCAvg', 'Education']]
+y = df['Personal Loan']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+model = SVC(kernel='linear')
+model.fit(X_train, y_train)
+
+predicted = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, predicted))
+print(classification_report(y_test, predicted, zero_division=0))
+
+sample = scaler.transform([[40, 15, 70, 3, 1.8, 2]])
+print("Personal loan prediction:", model.predict(sample)[0])

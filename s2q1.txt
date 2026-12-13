@@ -1,0 +1,33 @@
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import r2_score
+
+data = {
+    'area': [1000, 1200, 1500, 1800, 2000, 2200, 2500, 2800, 3000, 3200, 3500, 4000],
+    'bedrooms': [2, 2, 3, 3, 4, 3, 4, 4, 5, 5, 5, 5],
+    'price': [200000, 230000, 300000, 340000, None, 400000, 480000, 510000, 550000, 590000, 620000, 700000]
+}
+df = pd.DataFrame(data)
+
+print("Null values before cleaning:")
+print(df.isnull().sum())
+
+df = df.dropna()
+
+print("\nNull values after cleaning:")
+print(df.isnull().sum())
+
+X = df[['area']]
+y = df['price']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+predicted = model.predict(X_test)
+print("\nR2 score:", r2_score(y_test, predicted))
+print("Intercept:", model.intercept_)
+print("Coefficient:", model.coef_[0])
+print("Price of house with 2600 sq ft area:", model.predict([[2600]])[0])

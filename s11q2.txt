@@ -1,0 +1,26 @@
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, confusion_matrix
+
+cols = ['variance', 'skewness', 'curtosis', 'entropy', 'class']
+df = pd.read_csv("dataset/banknote.csv", header=None, names=cols)
+
+X = df.drop('class', axis=1)
+y = df['class']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)
+
+model = DecisionTreeClassifier(criterion='gini', random_state=0)
+model.fit(X_train, y_train)
+
+predicted = model.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, predicted))
+print("Confusion Matrix:\n", confusion_matrix(y_test, predicted))
+print("\nTree rules:\n", export_text(model, feature_names=list(X.columns)))
+
+new_note = [[0.5, 0.3, -1.2, 0.8]]
+print("New banknote prediction:", "Forged" if model.predict(new_note)[0] == 1 else "Genuine")

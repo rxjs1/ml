@@ -1,0 +1,36 @@
+import numpy as np
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import SimpleRNN, Dense
+from sklearn.preprocessing import MinMaxScaler
+
+prices = np.array([100, 102, 101, 105, 108, 107, 110, 112, 111, 115,
+                   118, 117, 120, 122, 121, 125, 128, 127, 130, 133],
+                  dtype=float).reshape(-1, 1)
+
+scaler = MinMaxScaler()
+scaled = scaler.fit_transform(prices)
+
+window = 3
+X, y = [], []
+for i in range(len(scaled) - window):
+    X.append(scaled[i:i + window])
+    y.append(scaled[i + window])
+
+X = np.array(X)
+y = np.array(y)
+
+model = Sequential([
+    SimpleRNN(10, activation='tanh', input_shape=(window, 1)),
+    Dense(1)
+])
+model.compile(optimizer='adam', loss='mse')
+model.fit(X, y, epochs=50, verbose=0)
+
+last_seq = scaled[-window:].reshape(1, window, 1)
+next_scaled = model.predict(last_seq)
+next_price = scaler.inverse_transform(next_scaled)[0][0]
+
+last_price = prices[-1][0]
+print("Last known closing price:", last_price)
+print("Predicted next day price:", round(float(next_price), 2))
+print("Trend:", "Increasing" if next_price > last_price else "Decreasing")

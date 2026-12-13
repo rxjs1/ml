@@ -1,0 +1,25 @@
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+iris = load_iris()
+df = pd.DataFrame(iris.data, columns=iris.feature_names)
+df['species'] = iris.target_names[iris.target]
+
+print(df.head())
+
+X = df[iris.feature_names]
+y = df['species']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=10)
+
+model = KNeighborsClassifier(n_neighbors=5)
+model.fit(X_train, y_train)
+
+predicted = model.predict(X_test)
+print("\nAccuracy:", accuracy_score(y_test, predicted))
+
+sample = [[6.3, 3.3, 6.0, 2.5]]
+print("Predicted species for", sample[0], ":", model.predict(sample)[0])

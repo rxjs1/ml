@@ -1,0 +1,18 @@
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+import pandas as pd
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import AgglomerativeClustering
+
+df = pd.read_csv("dataset/wholesale.csv")
+
+features = ['Fresh', 'Milk', 'Grocery', 'Frozen', 'Detergents_Paper', 'Delicassen']
+X = StandardScaler().fit_transform(df[features])
+
+model = AgglomerativeClustering(n_clusters=3, linkage='ward')
+df['cluster'] = model.fit_predict(X)
+
+print(df[['Channel', 'Region', 'Fresh', 'Milk', 'Grocery', 'cluster']])
+print("\nAverage spending per cluster:")
+print(df.groupby('cluster')[features].mean())

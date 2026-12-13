@@ -1,0 +1,24 @@
+import pandas as pd
+import numpy as np
+
+data = {
+    'emp_id': [1, 2, 3, 4, 5, 6, 7, 8],
+    'name': ['Anil', 'Meera', 'Kiran', 'Sita', 'Ravi', 'John', 'Uma', 'Ajay'],
+    'department': ['HR', 'IT', None, 'Sales', 'IT', 'HR', 'Finance', None],
+    'salary': [40000, 55000, 60000, None, 62000, 45000, 58000, 50000],
+    'years_exp': [2, 5, 7, 3, None, 4, 6, 2]
+}
+df = pd.DataFrame(data)
+
+print("Dataset:")
+print(df)
+
+print("\nNull values per column:")
+print(df.isnull().sum())
+print("Total null values:", df.isnull().sum().sum())
+
+cleaned = df.dropna()
+print("\nCleaned dataset:")
+print(cleaned)
+
+print("\nRows removed:", df.shape[0] - cleaned.shape[0])

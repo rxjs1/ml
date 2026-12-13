@@ -1,0 +1,44 @@
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import (RandomForestClassifier, GradientBoostingClassifier,
+                              VotingClassifier, StackingClassifier)
+from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+cols = ["Pregnancies", "Glucose", "BloodPressure", "SkinThickness",
+        "Insulin", "BMI", "DiabetesPedigreeFunction", "Age", "Outcome"]
+df = pd.read_csv("dataset/pima_indians_diabetes.csv", header=None, names=cols)
+
+X = df.drop('Outcome', axis=1)
+y = df['Outcome']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+
+models = {
+    'Bagging (Random Forest)': RandomForestClassifier(n_estimators=50, random_state=0),
+    'Boosting (Gradient Boosting)': GradientBoostingClassifier(random_state=0),
+    'Voting': VotingClassifier(estimators=[
+        ('lr', LogisticRegression(max_iter=1000)),
+        ('dt', DecisionTreeClassifier(random_state=0)),
+        ('svc', SVC(probability=True, random_state=0))
+    ], voting='soft'),
+    'Stacking': StackingClassifier(
+        estimators=[('lr', LogisticRegression(max_iter=1000)),
+                    ('dt', DecisionTreeClassifier(random_state=0))],
+        final_estimator=LogisticRegression())
+}
+
+results = {}
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    results[name] = accuracy_score(y_test, model.predict(X_test))
+    print(name, "accuracy:", results[name])
+
+print("\nComparison:")
+for name, acc in sorted(results.items(), key=lambda kv: kv[1], reverse=True):
+    print(name, "->", round(acc, 4))

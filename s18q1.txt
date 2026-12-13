@@ -1,0 +1,21 @@
+import os
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
+import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+
+cols = ["Pregnancies", "Glucose", "BloodPressure", "SkinThickness",
+        "Insulin", "BMI", "DiabetesPedigreeFunction", "Age", "Outcome"]
+df = pd.read_csv("dataset/pima_indians_diabetes.csv", header=None, names=cols)
+
+cols_for_cluster = ['Glucose', 'BloodPressure', 'BMI', 'Age']
+X = StandardScaler().fit_transform(df[cols_for_cluster])
+
+model = KMeans(n_clusters=3, random_state=0, n_init=10)
+df['cluster'] = model.fit_predict(X)
+
+print(df[cols_for_cluster + ['cluster']])
+print("\nCluster sizes:", df['cluster'].value_counts().to_dict())
+print("\nAverages per cluster:")
+print(df.groupby('cluster')[cols_for_cluster].mean())

@@ -1,0 +1,38 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.preprocessing import LabelEncoder
+
+data = {
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast',
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'],
+    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool',
+                    'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'],
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal',
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'],
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong',
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'],
+    'Play': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes',
+             'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No']
+}
+df = pd.DataFrame(data)
+
+encoded = df.copy()
+for col in encoded.columns:
+    encoded[col] = LabelEncoder().fit_transform(encoded[col])
+
+X = encoded.drop('Play', axis=1)
+y = encoded['Play']
+
+model = DecisionTreeClassifier(criterion='entropy', random_state=42)
+model.fit(X, y)
+
+print("Training accuracy:", model.score(X, y))
+
+plt.figure(figsize=(10, 6))
+plot_tree(model, feature_names=X.columns, class_names=['No', 'Yes'], filled=True)
+plt.show()
+
+sample = pd.DataFrame([[2, 1, 0, 1]], columns=X.columns)
+prediction = model.predict(sample)[0]
+print("Play for Sunny, Hot, High, Weak:", "Yes" if prediction == 1 else "No")
